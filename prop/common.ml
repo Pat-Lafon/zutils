@@ -49,7 +49,7 @@ type 't layout_setting = {
   sym_forall : string;
   sym_exists : string;
   layout_typedid : ('t, string) typed -> string;
-  layout_mp : string -> string;
+  layout_cmp : Ast.cmp_op -> string;
 }
 
 let detailssetting =
@@ -64,7 +64,7 @@ let detailssetting =
     sym_forall = "∀";
     sym_exists = "∃";
     layout_typedid = Nt.(fun x -> spf "(%s:%s)" x.x (layout x.ty));
-    layout_mp = (fun x -> x);
+    layout_cmp = Ast.cmp_op_to_string;
   }
 
 let psetting =
@@ -80,7 +80,7 @@ let psetting =
     sym_exists = "∃";
     layout_typedid = (fun x -> x.x);
     (* (fun x ->          Printf.spf "(%s:%s)" x.x (Ty.layout x.ty)); *)
-    layout_mp = (fun x -> x);
+    layout_cmp = Ast.cmp_op_to_string;
   }
 
 let rec rocq_layout_ty = function
@@ -95,8 +95,8 @@ let rec rocq_layout_ty = function
       _die_with [%here]
         (spf "rocq_layout_ty: unsupported type '%s'" (Nt.layout ty))
 
-(* Rocq needs the binder's type — [forall (x : Z), ...] — and spells disequality
-   [<>]. *)
+(* Rocq needs the binder's type — [forall (x : Z), ...] — and spells equality
+   [=]. *)
 let rocqsetting =
   {
     sym_true = "True";
@@ -109,5 +109,5 @@ let rocqsetting =
     sym_forall = "forall ";
     sym_exists = "exists ";
     layout_typedid = (fun x -> spf "(%s : %s)" x.x (rocq_layout_ty x.ty));
-    layout_mp = (function "==" -> "=" | "!=" -> "<>" | x -> x);
+    layout_cmp = (function Ast.Eq -> "=" | op -> Ast.cmp_op_to_string op);
   }
