@@ -116,7 +116,7 @@ let constraint_prop_type_check (ctx : t ctx) (bc : BC.bc) (prop : t prop) =
         let bc, _ = BC.add bc (a_ty, b_ty) in
         let bc =
           match op with
-          | Eq | Neq -> bc
+          | Eq -> bc
           | Lt | Le | Gt | Ge -> fst @@ BC.add bc (a_ty, Nt.int_ty)
         in
         (bc, Cmp (op, a, b))
@@ -158,7 +158,8 @@ let constraint_prop_type_check (ctx : t ctx) (bc : BC.bc) (prop : t prop) =
         let qv = Nt.__force_typed [%here] qv in
         let bc, body = aux (add_to_right ctx qv) bc body in
         (bc, Exists { qv; body })
-  (* A [Lit] operand is a term of any sort; any other operand is a formula. *)
+  (* A comparison's [Lit] operand is a term of any sort; any other operand is a
+     formula. *)
   and operand ctx bc = function
     | Lit lit ->
         let bc, lit = constraint_lit_type_check ctx bc lit in

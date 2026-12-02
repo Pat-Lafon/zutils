@@ -145,15 +145,12 @@ let eval_arithmetic_in_lit =
 let eval_cmp op a b =
   let of_bool b = if b then mk_true else mk_false in
   match (op, a, b) with
-  | Eq, _, _ when equal_prop (fun _ _ -> true) a b -> mk_true
-  | Neq, _, _ when equal_prop (fun _ _ -> true) a b -> mk_false
-  | (Eq | Neq), Lit { x = AC (B c); _ }, p
-  | (Eq | Neq), p, Lit { x = AC (B c); _ } ->
-      if c = (op = Eq) then p else smart_not p
+  | Eq, _, _ when equal_prop Nt.equal_nt a b -> mk_true
+  | Eq, Lit { x = AC (B c); _ }, p | Eq, p, Lit { x = AC (B c); _ } ->
+      if c then p else smart_not p
   | _, Lit x, Lit y -> (
       match (op, x.x, y.x) with
       | Eq, AC x, AC y -> of_bool (equal_constant x y)
-      | Neq, AC x, AC y -> of_bool (not (equal_constant x y))
       | Le, AC (I x), AC (I y) -> of_bool (x <= y)
       | Ge, AC (I x), AC (I y) -> of_bool (x >= y)
       | Lt, AC (I x), AC (I y) -> of_bool (x < y)
@@ -206,7 +203,7 @@ let eval_feq_match prop =
     | Implies (e1, e2) -> Implies (aux e1, aux e2)
     | Lit _ as p -> p
     | Cmp (Eq, Lit a, Lit b) -> eval_feq_match_lits a.x b.x
-    | Cmp (op, e1, e2) -> eval_cmp op (aux e1) (aux e2)
+    | Cmp (op, e1, e2) -> Cmp (op, aux e1, aux e2)
     | Ite (e1, e2, e3) -> Ite (aux e1, aux e2, aux e3)
     | Not e -> Not (aux e)
   in

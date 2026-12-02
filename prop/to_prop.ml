@@ -10,12 +10,19 @@ open To_id
 open To_lit
 open To_notation
 
+(* SMT-LIB spells equality [=], where the surface syntax uses [==]. *)
+let cmp_op_to_smtlib2 = function
+  | Eq -> "="
+  | Lt -> "<"
+  | Le -> "<="
+  | Gt -> ">"
+  | Ge -> ">="
+
 let rec layout_to_smtlib2 = function
   | Lit lit -> layout_typed_lit_to_smtlib2 lit
-  | Cmp (Neq, a, b) -> layout_to_smtlib2 (Not (Cmp (Eq, a, b)))
   | Cmp (op, a, b) ->
-      let op = match op with Eq -> "=" | _ -> cmp_op_to_string op in
-      spf "(%s %s %s)" op (layout_to_smtlib2 a) (layout_to_smtlib2 b)
+      spf "(%s %s %s)" (cmp_op_to_smtlib2 op) (layout_to_smtlib2 a)
+        (layout_to_smtlib2 b)
   | Implies (p1, p2) ->
       spf "(=> %s %s)" (layout_to_smtlib2 p1) (layout_to_smtlib2 p2)
   | And [ p ] -> layout_to_smtlib2 p
@@ -41,7 +48,7 @@ let layout_prop_with
       sym_forall;
       sym_exists;
       layout_typedid;
-      layout_mp;
+      layout_cmp;
       _;
     } =
   let rec layout = function
@@ -49,17 +56,13 @@ let layout_prop_with
     | Cmp (op, Lit a, Lit b) ->
         ( string_of_expression
           @@ mk_op_apply
-               ( mkvar (layout_mp (cmp_op_to_string op)),
+               ( mkvar (layout_cmp op),
                  [ typed_lit_to_expr a; typed_lit_to_expr b ] ),
           true )
     | Cmp (Eq, p1, p2) ->
         (spf "%s %s %s" (p_layout p1) sym_iff (p_layout p2), false)
-    | Cmp (Neq, p1, p2) -> layout (Not (Cmp (Eq, p1, p2)))
     | Cmp (op, p1, p2) ->
-        ( spf "%s %s %s" (p_layout p1)
-            (layout_mp (cmp_op_to_string op))
-            (p_layout p2),
-          false )
+        (spf "%s %s %s" (p_layout p1) (layout_cmp op) (p_layout p2), false)
     | Implies (p1, p2) ->
         (spf "%s %s %s" (p_layout p1) sym_implies (p_layout p2), false)
     | And [ p ] -> layout p
@@ -139,6 +142,8 @@ let prop_of_expr expr =
         | "||", [ a; b ] -> Or [ aux a; aux b ]
         | "||", _ -> failwith "parsing: prop wrong or"
         | "=", _ -> failwith "please use == instead of ="
+        | "!=", [ a; b ] -> Not (Cmp (Eq, aux a, aux b))
+        | "!=", _ -> failwith "parsing: prop wrong comparison"
         | _, _ -> (
             match (cmp_op_of_string f.x, args) with
             | Some op, [ a; b ] -> Cmp (op, aux a, aux b)

@@ -31,7 +31,6 @@ let to_z3 ctx prop =
         let a, b = map2 aux (a, b) in
         match op with
         | Eq -> Boolean.mk_eq ctx a b
-        | Neq -> Boolean.mk_not ctx @@ Boolean.mk_eq ctx a b
         | Lt -> Arithmetic.mk_lt ctx a b
         | Le -> Arithmetic.mk_le ctx a b
         | Gt -> Arithmetic.mk_gt ctx a b
