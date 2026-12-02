@@ -133,7 +133,7 @@ let lit_to_nt = function
 let lit_to_tlit lit = lit#:(lit_to_nt lit)
 
 let mk_lit_eq_lit loc lx ly =
-  _assert loc "arguments of == should be the same"
+  _assert loc "arguments of = should be the same"
     (Nt.equal_nt (lit_to_nt lx) (lit_to_nt ly));
   let ty = lit_to_nt lx in
   Cmp (Eq, Lit lx#:ty, Lit ly#:ty)

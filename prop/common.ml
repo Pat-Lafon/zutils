@@ -95,8 +95,7 @@ let rec rocq_layout_ty = function
       _die_with [%here]
         (spf "rocq_layout_ty: unsupported type '%s'" (Nt.layout ty))
 
-(* Rocq needs the binder's type — [forall (x : Z), ...] — and spells equality
-   [=]. *)
+(* Rocq needs the binder's type: [forall (x : Z), ...]. *)
 let rocqsetting =
   {
     sym_true = "True";
@@ -109,5 +108,5 @@ let rocqsetting =
     sym_forall = "forall ";
     sym_exists = "exists ";
     layout_typedid = (fun x -> spf "(%s : %s)" x.x (rocq_layout_ty x.ty));
-    layout_cmp = (function Ast.Eq -> "=" | op -> Ast.cmp_op_to_string op);
+    layout_cmp = Ast.cmp_op_to_string;
   }

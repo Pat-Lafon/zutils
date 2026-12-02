@@ -22,8 +22,8 @@ let builtin_primop =
     ">=";
     "<";
     "<=";
-    "==";
-    "!=";
+    "=";
+    "<>";
     "&&";
     "||";
     "not";
@@ -66,7 +66,7 @@ let snd_func = "snd"
 type cmp_op = Eq | Lt | Le | Gt | Ge [@@deriving sexp, show, eq, ord]
 
 let cmp_op_of_string = function
-  | "==" -> Some Eq
+  | "=" -> Some Eq
   | "<" -> Some Lt
   | "<=" -> Some Le
   | ">" -> Some Gt
@@ -74,7 +74,7 @@ let cmp_op_of_string = function
   | _ -> None
 
 let cmp_op_to_string = function
-  | Eq -> "=="
+  | Eq -> "="
   | Lt -> "<"
   | Le -> "<="
   | Gt -> ">"
@@ -82,11 +82,11 @@ let cmp_op_to_string = function
 
 (* Comparisons and the connectives are props, so a lit is a term: parsing or
    encoding one inside a lit is rejected. A [Lit] of any sort can be a [Cmp]
-   operand; everywhere else a prop is a formula. [!=] parses to
+   operand; everywhere else a prop is a formula. [<>] parses to
    [Not (Cmp (Eq, _, _))]. *)
 let is_prop_op name =
   Option.is_some (cmp_op_of_string name)
-  || List.mem name [ "!="; "&&"; "||"; "not" ]
+  || List.mem name [ "<>"; "&&"; "||"; "not" ]
 
 type 't prop =
   | Lit of ('t, 't lit) typed

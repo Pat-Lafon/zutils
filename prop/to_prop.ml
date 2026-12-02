@@ -10,18 +10,10 @@ open To_id
 open To_lit
 open To_notation
 
-(* SMT-LIB spells equality [=], where the surface syntax uses [==]. *)
-let cmp_op_to_smtlib2 = function
-  | Eq -> "="
-  | Lt -> "<"
-  | Le -> "<="
-  | Gt -> ">"
-  | Ge -> ">="
-
 let rec layout_to_smtlib2 = function
   | Lit lit -> layout_typed_lit_to_smtlib2 lit
   | Cmp (op, a, b) ->
-      spf "(%s %s %s)" (cmp_op_to_smtlib2 op) (layout_to_smtlib2 a)
+      spf "(%s %s %s)" (cmp_op_to_string op) (layout_to_smtlib2 a)
         (layout_to_smtlib2 b)
   | Implies (p1, p2) ->
       spf "(=> %s %s)" (layout_to_smtlib2 p1) (layout_to_smtlib2 p2)
@@ -141,9 +133,11 @@ let prop_of_expr expr =
         | "&&", _ -> failwith "parsing: prop wrong and"
         | "||", [ a; b ] -> Or [ aux a; aux b ]
         | "||", _ -> failwith "parsing: prop wrong or"
-        | "=", _ -> failwith "please use == instead of ="
-        | "!=", [ a; b ] -> Not (Cmp (Eq, aux a, aux b))
-        | "!=", _ -> failwith "parsing: prop wrong comparison"
+        | ("==" | "!="), _ ->
+            failwith
+              (spf "parsing: %s is physical equality; use = or <> instead" f.x)
+        | "<>", [ a; b ] -> Not (Cmp (Eq, aux a, aux b))
+        | "<>", _ -> failwith "parsing: prop wrong comparison"
         | _, _ -> (
             match (cmp_op_of_string f.x, args) with
             | Some op, [ a; b ] -> Cmp (op, aux a, aux b)
