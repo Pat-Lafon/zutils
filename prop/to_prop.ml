@@ -159,6 +159,16 @@ let prop_of_expr expr =
   in
   aux expr
 
+let%test "== and != are rejected with a message naming = and <>" =
+  List.for_all
+    (fun op ->
+      match prop_of_expr (parse_expression ("x " ^ op ^ " y")) with
+      | _ -> false
+      | exception Failure m ->
+          String.equal m
+            (spf "parsing: %s is physical equality; use = or <> instead" op))
+    [ "=="; "!=" ]
+
 (* The prop as OCaml source, printed through the parsetree: the one layout that
    re-parses, so a consumer can write it out and read it back. *)
 let layout_prop_source x = string_of_expression @@ prop_to_expr x
